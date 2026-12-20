@@ -895,3 +895,28 @@ async fn a_call_over_the_rate_limit_is_told_when_to_try_again() {
         .unwrap();
     assert_eq!(stranger.status, 404);
 }
+
+#[tokio::test]
+async fn the_admin_flow_runs_the_whole_exchange_from_one_host_against_another() {
+    let a = host().await;
+    let b = host().await;
+    let http = reqwest::Client::new();
+    let url = format!("{}/admin/run-flow", b.base_url);
+    let body = json!({ "target": a.base_url });
+    // Without the token the route does not exist.
+    let r = http.post(&url).json(&body).send().await.unwrap();
+    assert_eq!(r.status().as_u16(), 404);
+    let r = http
+        .post(&url)
+        .header("authorization", "Bearer test-reset-token")
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    let status = r.status().as_u16();
+    let text = r.text().await.unwrap();
+    assert_eq!(status, 200, "{text}");
+    let v: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["steps"].as_array().unwrap().len(), 7);
+}

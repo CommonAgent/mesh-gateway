@@ -44,6 +44,7 @@ pub struct AppState {
     pub index: Value,
     pub proof: DomainProof,
     reset_token: Option<String>,
+    allow_http_targets: bool,
 }
 
 pub struct RunningHost {
@@ -108,6 +109,12 @@ fn json_ok(v: &Value) -> Response {
     let mut r = Response::new(Body::from(serde_json::to_vec(v).unwrap_or_default()));
     r.headers_mut()
         .insert("content-type", HeaderValue::from_static("application/json"));
+    r
+}
+
+fn json_status(code: u16, v: &Value) -> Response {
+    let mut r = json_ok(v);
+    *r.status_mut() = StatusCode::from_u16(code).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     r
 }
 
@@ -263,6 +270,34 @@ async fn admin_records(State(s): State<Arc<AppState>>, headers: HeaderMap) -> Re
     json_ok(&serde_json::to_value(s.store.records(500).await).unwrap_or(Value::Null))
 }
 
+/// Run the whole flow from this host, as its organization, against another host,
+/// and report each step. Needs the token. The target must be an https address.
+async fn admin_run_flow(
+    State(s): State<Arc<AppState>>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Response {
+    if !authorized(&s, &headers) {
+        return not_found();
+    }
+    let target = serde_json::from_slice::<Value>(&body)
+        .ok()
+        .and_then(|v| v["target"].as_str().map(String::from));
+    let Some(target) = target.filter(|t| t.starts_with("https://") || s.allow_http_targets) else {
+        return json_status(400, &json!({ "error": "give an https target" }));
+    };
+    let caller = GatewayClient::new(CallerIdentity {
+        keypair: s.identity.gateway_keypair(),
+        domain: s.identity.domain.clone(),
+        mesh: s.identity.mesh_id.clone(),
+        chain: s.identity.chain.clone(),
+        label: format!("gateway@{}", s.identity.domain),
+    });
+    match crate::flow::run_flow(&caller, &target).await {
+        Ok(steps) => json_ok(&json!({ "ok": true, "steps": steps })),
+        Err(e) => json_status(502, &json!({ "ok": false, "error": e })),
+    }
+}
 fn router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(home))
@@ -277,6 +312,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/agents/{key}/files/{name}", get(agent_file))
         .route("/admin/reset", post(admin_reset))
         .route("/admin/records", get(admin_records))
+        .route("/admin/run-flow", post(admin_run_flow))
         .fallback(|| async { not_found() })
         .with_state(state)
 }
@@ -383,6 +419,7 @@ pub async fn spawn(cfg: HostConfig) -> Result<RunningHost, String> {
         index,
         proof,
         reset_token: cfg.reset_token.clone(),
+        allow_http_targets: cfg.test_mode,
     });
     let app = router(state.clone());
     let task = tokio::spawn(async move {
