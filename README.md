@@ -14,9 +14,9 @@ The repository is a Cargo workspace with three crates.
 
 `mesh-test-host` is a small host that implements the `Host` trait. It keeps its state in Postgres through sqlx, or in memory when it has no database. It is the program that runs at the address below.
 
-## The public test host
+## The public test hosts
 
-The test host runs at <https://mesh-interop-874572854560.us-central1.run.app>.
+There are two test hosts, each its own organization with its own charter, keys and database. The first, <https://mesh-interop-874572854560.us-central1.run.app>, is the one to test against. The second, <https://mesh-interop-peer-874572854560.us-central1.run.app>, is a peer. It runs the same program as the first, and it exists so that the whole exchange between two organizations can be run, deployed to deployed, every night.
 
 It is one organization. The organization has an Agent Mandate charter whose domain is the host's own hostname, and the host serves the domain proof at `/.well-known/agent-charter.json`. The gateway's key holds a mandate from the charter's root key. The organization has one public mesh, "Interop test mesh". The mesh's signed card is served per Agent Meshes and listed in the index at `/.well-known/agent-meshes.json`.
 
@@ -79,7 +79,7 @@ The program reads its configuration from the environment:
 - `PORT`: the port to listen on. The default is 8080.
 - `DATABASE_URL`: a Postgres connection string. Without it the host keeps its state in memory. Migrations run at start.
 - `ROOT_SEED` and `GATEWAY_SEED`: nkey seeds of the charter's root key and the gateway's key. `cargo run -p mesh-test-host --example new_seed` prints a new one.
-- `INTEROP_RESET_TOKEN`: the bearer token that authorizes `POST /admin/reset`. Without it the admin routes do not exist.
+- `INTEROP_RESET_TOKEN`: the bearer token that authorizes `POST /admin/reset` and `POST /admin/run-flow`. Without it the admin routes do not exist.
 - `RATE_LIMIT_PER_MINUTE`: calls allowed for each calling organization. The default is 60.
 
 The `Dockerfile` builds the host as a container image.
