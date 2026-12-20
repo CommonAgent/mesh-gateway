@@ -20,7 +20,7 @@ jobs:
           INTEROP_RESET_TOKEN: ${{ secrets.INTEROP_RESET_TOKEN }}
         run: |
           curl --fail --silent --show-error --max-time 60 --retry 3 --retry-delay 10 \
-            -X POST -H "Authorization: Bearer ${INTEROP_RESET_TOKEN}" "${INTEROP_URL}/admin/reset"
+            -X POST -d "{}" -H "Authorization: Bearer ${INTEROP_RESET_TOKEN}" "${INTEROP_URL}/admin/reset"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Checks that need one host, against the deployed host
