@@ -177,6 +177,7 @@ async fn the_deployed_host_conforms_for_a_stranger() {
     // The admin routes do not answer without the token.
     let no_token = reqwest::Client::new()
         .post(format!("{base}/admin/reset"))
+        .body("{}")
         .send()
         .await
         .unwrap();
