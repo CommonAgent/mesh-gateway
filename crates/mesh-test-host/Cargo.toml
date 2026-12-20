@@ -1,0 +1,37 @@
+[package]
+name = "mesh-test-host"
+description = "A small public host for testing gateways: one organization, one public mesh, two test agents."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "mesh_test_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mesh-test-host"
+path = "src/main.rs"
+
+[dependencies]
+agent-messaging-envelope = { path = "../agent-messaging-envelope" }
+mesh-gateway = { path = "../mesh-gateway" }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros", "json", "chrono"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+async-trait = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+base64 = "0.22"
+subtle = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+thiserror = "1"
+
+[dev-dependencies]
+jsonschema = { version = "0.30", default-features = false }

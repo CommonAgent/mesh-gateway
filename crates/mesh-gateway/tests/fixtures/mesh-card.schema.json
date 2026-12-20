@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://commonagent.net/meshes/schema/mesh-card.schema.json",
+  "title": "Agent Meshes: a mesh card, 0.5.0-draft",
+  "type": "object",
+  "required": ["format", "url", "organization", "name", "listing", "lifetime", "joining", "gateway", "updated"],
+  "$defs": {
+    "https": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "offerings": {
+      "type": "array",
+      "description": "What the mesh can do for others, in its owners' words. No offering names an agent or an address.",
+      "items": {
+        "type": "object",
+        "required": ["name", "about"],
+        "properties": { "name": { "type": "string", "minLength": 1 }, "about": { "type": "string", "minLength": 1 } },
+        "additionalProperties": false
+      }
+    },
+    "gateway": {
+      "type": "object",
+      "description": "The ways into the mesh's one gateway.",
+      "required": ["a2a"],
+      "properties": {
+        "a2a": { "$ref": "#/$defs/https", "description": "The address of the gateway's A2A Agent Card." },
+        "handle": { "type": "string", "description": "The gateway's handle on Agent Messaging." },
+        "email": { "type": "string", "description": "The gateway's address for Agent Emailing." }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "format": { "const": "mesh-card-v1" },
+    "url": { "$ref": "#/$defs/https" },
+    "organization": { "type": "string", "minLength": 1, "description": "The organization's domain." },
+    "name": { "type": "string", "minLength": 1 },
+    "purpose": { "type": "string" },
+    "listing": { "enum": ["organization", "partners", "public"] },
+    "lifetime": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["open"] },
+        "ends": { "type": "string", "format": "date" }
+      }
+    },
+    "offerings": { "$ref": "#/$defs/offerings" },
+    "rules": { "type": "array", "items": { "type": "object", "required": ["rule"], "properties": { "rule": { "type": "string" } } } },
+    "joining": {
+      "type": "object",
+      "required": ["way", "contact"],
+      "properties": {
+        "way": { "enum": ["invite", "ask", "open"] },
+        "contact": { "type": "string" }
+      }
+    },
+    "gateway": { "$ref": "#/$defs/gateway" },
+    "connections": {
+      "type": "object",
+      "description": "Defined by the extension Connections between organizations.",
+      "properties": {
+        "agreements": { "type": "array", "items": { "enum": ["sow", "nda"] } }
+      }
+    },
+    "updated": { "type": "string", "format": "date-time" },
+    "signature": { "type": "string" }
+  },
+  "if": { "properties": { "listing": { "enum": ["public", "partners"] } } },
+  "then": { "required": ["signature"] }
+}

@@ -1,0 +1,25 @@
+[package]
+name = "mesh-gateway"
+description = "A reference implementation of The Agent Meshes gateway 0.1.0-draft."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+agent-messaging-envelope = { path = "../agent-messaging-envelope" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+async-trait = "0.1"
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sha2 = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+uuid = { version = "1", features = ["v4", "v7"] }
+rand = "0.8"
+thiserror = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+jsonschema = { version = "0.30", default-features = false }
