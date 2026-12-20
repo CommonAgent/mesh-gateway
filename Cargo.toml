@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/agent-messaging-envelope"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/CommonAgent/mesh-gateway"
+version = "0.1.0"
