@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/agent-messaging-envelope"]
+members = ["crates/agent-messaging-envelope", "crates/mesh-gateway", "crates/mesh-test-host"]
 
 [workspace.package]
 edition = "2021"
