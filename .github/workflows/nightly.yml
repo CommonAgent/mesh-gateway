@@ -1,0 +1,27 @@
+name: Nightly interop check
+
+# About 3 am Mountain time (10:00 UTC), against the deployed test host.
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  INTEROP_URL: https://mesh-interop-874572854560.us-central1.run.app
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reset the deployed host
+        env:
+          INTEROP_RESET_TOKEN: ${{ secrets.INTEROP_RESET_TOKEN }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 --retry 3 --retry-delay 10 \
+            -X POST -H "Authorization: Bearer ${INTEROP_RESET_TOKEN}" "${INTEROP_URL}/admin/reset"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Checks that need one host, against the deployed host
+        run: cargo test -p mesh-test-host --test deployed -- --nocapture
