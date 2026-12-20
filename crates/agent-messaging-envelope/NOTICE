@@ -1,0 +1,4 @@
+The envelope, identity and inbound modules of this crate are adapted from the
+Agent Messaging Rust SDK, which is licensed under the Apache License, Version 2.0.
+Copyright the Agent Messaging authors. See the LICENSE file at the root of this
+repository.
